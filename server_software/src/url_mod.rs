@@ -6,6 +6,7 @@ pub enum URLS
   Deep,
   Affiliates,
   Route,
+  Storage,
 }
 
 pub fn shorten(message:String) -> String
@@ -45,6 +46,10 @@ pub fn check_url(message:String) -> URLS
   if message.starts_with("/affiliate")
   {
     return URLS::Route
+  }
+  if message.starts_with("/storage")
+  {
+    return URLS::Storage
   }
   return URLS::Deep;
 }

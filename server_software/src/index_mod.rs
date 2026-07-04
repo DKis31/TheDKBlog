@@ -20,22 +20,22 @@ pub fn get_indexed_pages() -> Vec<Result<String, &'static str>>
 pub fn get_aff_parts() -> Result<Vec<String>, &'static str>//todo! clean this
 {
   let mut aff_parts:Vec<String> = Vec::new();
-  match std::fs::read_to_string("part1_aff.html")
+  match std::fs::read_to_string("aff_part1.html")
   {
     Ok(_ok) => aff_parts.push(_ok),
     Err(_err) => return Err("Failed at opening part1_aff.html"),
   };
-  match std::fs::read_to_string("part2_aff.html")
+  match std::fs::read_to_string("aff_part2.html")
   {
     Ok(_ok) => aff_parts.push(_ok),
     Err(_err) => return Err("Failed at opening part2_aff.html"),
   };
-  match std::fs::read_to_string("part3_aff.html")
+  match std::fs::read_to_string("aff_part3.html")
   {
     Ok(_ok) => aff_parts.push(_ok),
     Err(_err) => return Err("Failed at opening part3_aff.html"),
   };
-  match std::fs::read_to_string("part4_aff.html")
+  match std::fs::read_to_string("aff_part4.html")
   {
     Ok(_ok) => aff_parts.push(_ok),
     Err(_err) => return Err("Failed at opening part4_aff.html"),
