@@ -34,7 +34,7 @@ client.connect(('127.0.0.1',80))
 client.send("CONNECT 127.0.0.1:9031 HTTP/1.1\r\nUrl-Path: /affiliate/Chat/\r\nTest-Header: \"BS text\"".encode())
 response = client.recv(512).decode() 
 if not response.startswith("HTTP/1.1 200 OK"):
-    (print("FUCK"),print(response),quit())
+    (print("FUCK"),print(response),quit()) #man i don't know
 
 server = socket.socket()
 server.bind(("127.0.0.1", 9031))

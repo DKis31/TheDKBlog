@@ -7,17 +7,11 @@ mod index_mod;
 mod url_mod;
 mod route;
 
-enum ConnectionType
-{
-  Address(String),
-  Sockets(Vec<TcpStream>),
-  Socket(TcpStream),
-}
 
 struct Affiliate
 {
   url_path:String,
-  conn_type: ConnectionType,
+  address:String,
 }
 
 
@@ -136,30 +130,12 @@ fn main()
       {
         if url_path.starts_with(aff.url_path.as_str())
         {
-          if address.starts_with("s")
-          {
-            let _ = request.write("HTTP/1.1 200 OK".as_bytes());
-            match aff.conn_type
-            {
-              ConnectionType::Sockets(_s) => _s.push(request),
-              _ => continue,
-            };
-           
-            continue
-          };
           let _ = request.write("HTTP/1.1 400 Bad Request".as_bytes());
           continue 
         } 
       };
       let _ = request.write("HTTP/1.1 200 OK".as_bytes());
-      if address.starts_with("s")
-      {
-        affiliates.push(Affiliate {url_path:url_path, conn_type:ConnectionType::Sockets(Vec::new())});
-      }
-      else
-      {
-         affiliates.push(Affiliate {url_path:url_path, conn_type:ConnectionType::Address(address)});
-      }
+      affiliates.push(Affiliate {url_path:url_path, address});
       continue
     };
     if message.starts_with("DELETE")
@@ -189,6 +165,7 @@ fn main()
           }
           break
         }
+        i = i+1;
       };
       continue
     }
@@ -273,31 +250,21 @@ fn main()
         let url:String = collected[0][..(collected[0].len()-9) as usize].to_owned();
         if debug {println!("Routing with {}",url)};
         let mut exists:bool = false;
-        let mut connection_type:ConnectionType; //connection type will be either the address string
-                                                //or socket scoket
-        //in this for loop you need to single out the connectiontype and pass it to the route func.
+        let mut address:String = "".to_owned(); //needs to be initialized to something, doesn't
+                                              //matter what
         for aff in &affiliates
         {
           if debug {println!("{}",aff.url_path.clone())};
           if url.starts_with(aff.url_path.as_str().trim_matches('\0'))
           {
             exists = true;
-            connection_type = match &aff.conn_type
-            {
-              &ConnectionType::Address(_addr) => ConnectionType::Address(_addr.clone()),
-              &ConnectionType::Sockets(mut _sockets) => match _sockets.pop()
-              {
-                Some(_some) => ConnectionType::Socket(_some),
-                None => {exists=false; break}, //please work
-              },
-              &ConnectionType::Socket(_socket) => unreachable!(),
-            }; 
+            address = aff.address.clone();
           }
         }
         if !exists {println!("Routing request wasn't found");continue};
         if debug
         {
-          match route::route(&request, &u8_array, connection_type, debug)
+          match route::route(&request, &u8_array, address, debug)
           {
             Ok(_ok) => (),
             Err(_err) => handle_missing(&request, missing_tmp3.clone()),
@@ -307,7 +274,7 @@ fn main()
         {
           std::thread::spawn(move || 
           {
-            match route::route(&request, &u8_array, connection_type, debug)
+            match route::route(&request, &u8_array, address, debug)
             {
               Ok(_ok) => (),
               Err(_err) => handle_missing(&request, missing_tmp3.clone()),

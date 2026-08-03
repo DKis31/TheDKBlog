@@ -24,6 +24,10 @@ pub fn shorten(message:String) -> String
     {
       message[8..].to_string()
     }
+    else if message.starts_with("DELETE")
+    {
+      message[7..].to_string()
+    }
     else //todo! Add the rest of the methods
     {
       String::from("Catastrophic Failure1")

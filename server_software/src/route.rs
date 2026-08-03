@@ -1,35 +1,26 @@
 use std::net::{TcpStream, Shutdown};
 use std::io::prelude::*;
 
-use crate::ConnectionType;
 
-pub fn route(mut stream:&TcpStream, message:&[u8], conn_type:ConnectionType, _debug:bool) -> Result<bool, bool>
+pub fn route(mut stream:&TcpStream, message:&[u8], address:String, _debug:bool) -> Result<bool, bool>
 {
   //if _debug {println!("Routing to {}",address.clone())}; 
-  match conn_type
+  let mut connection:TcpStream = match TcpStream::connect(address.as_str())
   {
-    ConnectionType::Address(address) => 
-    {
-      let mut connection:TcpStream = match TcpStream::connect(address.as_str())
-      {
-      Ok(_ok) => _ok,
-      Err(_err) => {if _debug {println!("Failed at connecting to {} with during routing!",address.clone())}; return Err(false)},
-      };
-      let mut data = [0 as u8;4096];
-      let _ = connection.write(message);
-      let _ = connection.read(&mut data);
-      if _debug {println!("{}",String::from_utf8_lossy(&data))};
-      let _ = connection.shutdown(Shutdown::Both);
-      let _ = stream.write(&data);
-      let _ = stream.flush();
-      let _ = stream.shutdown(Shutdown::Both);
-      if _debug {println!("Finished routing")};
-      return Ok(false)
-    },
-    ConnectionType::Socket(socket) => todo!(),
-    _ => unreachable!(),
+    Ok(_ok) => _ok,
+    Err(_err) => {if _debug {println!("Failed at connecting to {} with during routing!",address.clone())}; return Err(false)},
   };
- }
+  let mut data = [0 as u8;4096];
+  let _ = connection.write(message);
+  let _ = connection.read(&mut data);
+  if _debug {println!("{}",String::from_utf8_lossy(&data))};
+  let _ = connection.shutdown(Shutdown::Both);
+  let _ = stream.write(&data);
+    let _ = stream.flush();
+    let _ = stream.shutdown(Shutdown::Both);
+    if _debug {println!("Finished routing")};
+    return Ok(false)
+}
 
 
 pub fn handle_affiliates(mut stream:&TcpStream, affiliates:Vec<String>, aff_parts:Vec<String>)
